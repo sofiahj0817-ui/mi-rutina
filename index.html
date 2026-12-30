@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Mi pie</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#eef4f3" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0b1e21" media="(prefers-color-scheme:dark)">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi pie"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icono-180.png"><link rel="icon" href="icono-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef4f3,#0b1e21);--card:light-dark(#fff,#14302f);--ink:light-dark(#10292d,#eef7f6);--main:light-dark(#0b5c63,#7fd6cf);--on:light-dark(#fff,#08272a);--hot:light-dark(#c0381b,#ff9a80);--line:light-dark(#9db5b5,#4a6d6b)}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;align-content:center;justify-items:center;padding:24px;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,"Segoe UI",sans-serif}
+form{width:100%;max-width:340px;display:grid;gap:14px}img{width:88px;height:88px;border-radius:20px;justify-self:center}h1{margin:0;text-align:center;font-size:24px}
+label{font-weight:600}input,button{font:inherit;width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);padding:10px 14px;background:var(--card);color:inherit}
+button{background:var(--main);color:var(--on);border:0;font-weight:700}button:disabled{opacity:.6}p{margin:0;min-height:24px;color:var(--hot);text-align:center}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}[hidden]{display:none!important}
+</style></head><body>
+<form id="f" hidden><img src="icono-192.png" alt=""><h1>Mi pie</h1><label for="c">Contraseña</label><input id="c" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><button id="b">Entrar</button><p id="m" role="alert"></p></form>
+<script>
+(async () => {
+  const $ = i => document.getElementById(i), K = 'mi-pie-llave';
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  let datos = null; const traer = async () => datos = datos || new Uint8Array(await (await fetch('datos.bin').then(r => { if (!r.ok) throw 0; return r; })).arrayBuffer());
+  const abrir = async raw => { const d = await traer(), k = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(16, 28) }, k, d.slice(28))); };
+  const mostrar = h => { document.open(); document.write(h); document.close(); };
+  let g = null; try { g = localStorage.getItem(K); } catch (e) {}
+  if (g) { try { return mostrar(await abrir(Uint8Array.from(atob(g), c => c.charCodeAt(0)))); } catch (e) {} }
+  $('f').hidden = false;
+  $('f').onsubmit = async e => { e.preventDefault(); $('b').disabled = true; $('m').textContent = '';
+    try { await traer(); } catch (x) { $('m').textContent = 'Necesitas internet la primera vez.'; $('b').disabled = false; return; }
+    try { const p = $('c').value.toLowerCase().replace(/[^a-z]/g, ''), b = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']);
+      const raw = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: datos.slice(0, 16), iterations: 600000 }, b, 256)), h = await abrir(raw);
+      try { localStorage.setItem(K, btoa(String.fromCharCode(...raw))); } catch (x) {}
+      mostrar(h);
+    } catch (x) { $('m').textContent = 'Esa contraseña no es. Revísala.'; $('b').disabled = false; } };
+})();
+</script></body></html>
