@@ -14,7 +14,7 @@ form{width:100%;max-width:340px;display:grid;gap:14px}img{width:88px;height:88px
 label{font-weight:600}input,button{font:inherit;width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);padding:10px 14px;background:var(--card);color:inherit}
 button{background:var(--main);color:var(--on);border:0;font-weight:700}button:disabled{opacity:.6}p{margin:0;min-height:24px;color:var(--hot);text-align:center}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}[hidden]{display:none!important}
 </style></head><body>
-<form id="f" hidden><img src="icono-192.png" alt=""><h1>Mi pie</h1><label for="c">Contraseña</label><input id="c" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><button id="b">Entrar</button><p id="m" role="alert"></p></form>
+<form id="f" hidden><img src="icono-192.png" alt=""><h1>Mi pie</h1><label for="c">Contraseña</label><input id="c" type="text" inputmode="numeric" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required><button id="b">Entrar</button><p id="m" role="alert"></p></form>
 <script>
 (async () => {
   const $ = i => document.getElementById(i), K = 'mi-pie-llave';
@@ -28,7 +28,7 @@ button{background:var(--main);color:var(--on);border:0;font-weight:700}button:di
   $('f').hidden = false;
   $('f').onsubmit = async e => { e.preventDefault(); $('b').disabled = true; $('m').textContent = '';
     try { await traer(); } catch (x) { $('m').textContent = 'Necesitas internet la primera vez.'; $('b').disabled = false; return; }
-    try { const p = $('c').value.toLowerCase().replace(/[^a-z]/g, ''), b = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']);
+    try { const p = $('c').value.toLowerCase().replace(/[^a-z0-9]/g, ''), b = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveBits']);
       const raw = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: datos.slice(0, 16), iterations: 600000 }, b, 256)), h = await abrir(raw);
       try { localStorage.setItem(K, btoa(String.fromCharCode(...raw))); } catch (x) {}
       mostrar(h);
